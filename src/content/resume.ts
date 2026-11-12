@@ -10,7 +10,7 @@ export const resume = {
     { key: 'Location', text: 'Santa Catarina, Brazil' },
   ],
   about:
-    'Senior full stack engineer with 12+ years building and running web products end to end, working remotely with US teams since 2021. I write the product code in **TypeScript** (React, Next.js, Node.js), PHP and Go, and run the infrastructure under it on **AWS** with **Terraform**, **Docker** and **Kubernetes**. Day to day I work with Claude Code, Codex and Cursor; AI-assisted and agentic coding is part of how my current teams ship.',
+    'Senior full stack engineer with 12+ years building and running web products end to end, working remotely with US teams since 2021. I write the product code in **TypeScript** (React, Next.js, Node.js), PHP and Go, and run the infrastructure under it on **AWS** with **Terraform**, **Docker** and **Kubernetes**. Day to day I work with Claude Code, Codex and Cursor.',
   jobs: [
     {
       title: 'Senior Full Stack Engineer',
