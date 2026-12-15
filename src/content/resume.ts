@@ -22,7 +22,7 @@ export const resume = {
       // One line for search snippets and the work overview
       summary: 'built the cross-chain bridge to Ethereum, Base and Ink, and MCP servers on the Dor API.',
       from: '2024-04',
-      to: 'now',
+      to: '2026-10',
       bullets: [
         'Built the [cross-chain bridge](https://bridge.constellationnetwork.io/) that moves assets between Constellation and EVM chains (Ethereum, Base, Ink), from the smart contract integration to the web app.',
         'Maintained and evolved the [Dor](https://www.getdor.com/) and [Dor Traffic Miner](https://constellationnetwork.io/dtm/) platforms, a network of foot-traffic sensors: new features, bug fixes and a steady rise in test coverage. Node.js, TypeScript, AWS Lambda, Kinesis, SQS, SNS.',
