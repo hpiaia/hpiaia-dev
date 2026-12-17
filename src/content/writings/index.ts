@@ -12,6 +12,7 @@ export const writings = articles.flatMap((article) =>
     ...article[lang],
     lang,
     date: article.date,
+    icon: article.icon,
     translations: article,
   })),
 )

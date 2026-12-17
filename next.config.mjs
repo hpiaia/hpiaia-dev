@@ -15,6 +15,7 @@ const nextConfig = {
   experimental: { agentUpgrade: 'security' },
   // A redirect, not a rewrite, so the pdf has one URL
   redirects: async () => [{ source: '/resume', destination: '/resume.pdf', permanent: true }],
+  rewrites: async () => [{ source: '/writings/:slug.png', destination: '/writings/:slug/cover.png' }],
   headers: async () => [
     { source: '/:path*', headers: security },
     ...['/icons/:path*', '/games/:path*', '/posters/:path*', '/avatar.jpg'].map((source) => ({

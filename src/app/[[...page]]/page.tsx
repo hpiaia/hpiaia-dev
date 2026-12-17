@@ -29,7 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = pageDescription(key, sub)
   const url = canonical(key, sub)
   const post = key === 'writings' ? findWriting(sub) : undefined
-  const images = post ? [{ url: post.image, width: 1200, height: 630, alt: post.title }] : share.openGraph.images
+  const images = post
+    ? [{ url: `/writings/${post.slug}/cover.png`, width: 1200, height: 630, alt: post.title }]
+    : share.openGraph.images
   const languages =
     key === 'writings'
       ? {
