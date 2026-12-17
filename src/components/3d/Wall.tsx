@@ -1,7 +1,7 @@
 'use client'
 
 import { useTexture } from '@react-three/drei'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 
 import { crinkleNormalMap, warpedPlane } from '@/lib/paper'
 
@@ -45,10 +45,12 @@ function Poster({
   aspect = square,
   layer = 0,
   index = 0,
-}: PosterProps & { index: number }) {
+  light,
+}: PosterProps & { index: number; light: boolean }) {
   const texture = useTexture(url)
   const height = width * aspect
-  const normalMap = useMemo(() => crinkleNormalMap(width, height), [width, height])
+  const normalMap = useMemo(() => (light ? null : crinkleNormalMap(width, height)), [width, height, light])
+  useEffect(() => () => normalMap?.dispose(), [normalMap])
   const geometry = useMemo(() => warpedPlane(width, height, index + 1), [width, height, index])
   return (
     <group
@@ -68,7 +70,7 @@ function Poster({
   )
 }
 
-export function Wall({ z, floor, color }: { z: number; floor: number; color: string }) {
+export function Wall({ z, floor, color, light }: { light: boolean; z: number; floor: number; color: string }) {
   return (
     <group position={[0, 0, z]}>
       <mesh position={[0, floor + 5, 0]} receiveShadow>
@@ -80,7 +82,7 @@ export function Wall({ z, floor, color }: { z: number; floor: number; color: str
         <meshStandardMaterial color="#2b2b2d" roughness={0.8} />
       </mesh>
       {posters.map((poster, index) => (
-        <Poster key={poster.url} {...poster} index={index} />
+        <Poster key={poster.url} {...poster} index={index} light={light} />
       ))}
     </group>
   )

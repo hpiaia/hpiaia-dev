@@ -4,6 +4,7 @@ import type { BreadcrumbList, Graph, Organization, Person, ProfilePage, Thing, W
 import { findAlbum } from '@/content/albums'
 import { resume } from '@/content/resume'
 import { site } from '@/content/site'
+import { findWriting, writingIndex, writingLanguage } from '@/content/writings'
 import { type AppKey, pathOf } from '@/lib/apps'
 import { clip as clipTo, companies, year } from '@/lib/utils'
 
@@ -16,6 +17,7 @@ const findJob = (slug?: string) => resume.jobs.find((j) => j.slug === slug)
 
 // Search titles stay plain; the retro window titles ("About Me - WordPad") are for the desktop only
 const titles: Record<AppKey, string> = {
+  writings: 'Writings',
   about: site.title,
   work: 'Work history',
   cv: 'Resume',
@@ -29,6 +31,7 @@ const titles: Record<AppKey, string> = {
 }
 
 const descriptions: Record<AppKey, string> = {
+  writings: 'Articles by Humberto Piaia on software engineering and security.',
   about: site.description,
   work: `Work history of ${site.name}: ${resume.jobs
     .slice(0, 4)
@@ -60,12 +63,15 @@ export const share = {
   twitter: { card: 'summary_large_image', creator: '@hpiaiadev', images: ['/opengraph-image'] },
 } satisfies Pick<Metadata, 'openGraph' | 'twitter'>
 
-export const ownHeading: AppKey[] = ['about', 'work']
+export const ownHeading: AppKey[] = ['about', 'work', 'writings']
 
 // Settings, toys and the pdf viewer: nothing a search result should land on (/resume.pdf is indexed instead of /cv)
 export const unindexed: AppKey[] = ['cv', 'terminal', 'music', 'winamp', 'display']
 
 export function pageTitle(key: AppKey, sub?: string) {
+  const post = key === 'writings' && findWriting(sub)
+  if (post) return post.title
+  if (key === 'writings' && sub === writingIndex['pt-BR']) return 'Artigos'
   const job = key === 'work' && findJob(sub)
   if (job) return `${companies(job)}: ${job.title}`
   const album = key === 'winamp' && findAlbum(sub)
@@ -74,6 +80,10 @@ export function pageTitle(key: AppKey, sub?: string) {
 }
 
 export function pageDescription(key: AppKey, sub?: string) {
+  const post = key === 'writings' && findWriting(sub)
+  if (post) return post.description
+  if (key === 'writings' && sub === writingIndex['pt-BR'])
+    return 'Artigos de Humberto Piaia sobre engenharia de software e segurança.'
   const album = key === 'winamp' && findAlbum(sub)
   if (album)
     return clip(
@@ -95,7 +105,9 @@ export const documentTitle = (key: AppKey, sub?: string) =>
 export const pageHeading = (key: AppKey, sub?: string) => `${site.name}: ${pageTitle(key, sub)}`
 
 const validSub = (key: AppKey, sub?: string) =>
-  (key === 'work' && !!findJob(sub)) || (key === 'winamp' && !!findAlbum(sub))
+  (key === 'writings' && (!!findWriting(sub) || sub === writingIndex['pt-BR'])) ||
+  (key === 'work' && !!findJob(sub)) ||
+  (key === 'winamp' && !!findAlbum(sub))
 
 export const canonical = (key: AppKey, sub?: string) => pathOf(key, validSub(key, sub) ? sub : undefined)
 
@@ -146,9 +158,12 @@ const website: WebSite = {
 
 function breadcrumbs(key: AppKey, sub?: string): BreadcrumbList {
   const job = key === 'work' ? findJob(sub) : undefined
+  const post = key === 'writings' && findWriting(sub)
+  const index = key === 'writings' ? writingIndex[writingLanguage(sub)] : undefined
   const trail = [
     { name: 'Home', path: '/' },
-    { name: titles[key], path: pathOf(key) },
+    { name: pageTitle(key, index), path: pathOf(key, index) },
+    ...(post ? [{ name: post.title, path: pathOf(key, post.slug) }] : []),
     ...(job ? [{ name: companies(job), path: pathOf(key, job.slug) }] : []),
   ]
   return {
@@ -184,7 +199,7 @@ export function jsonLd(key: AppKey, sub?: string) {
         url,
         name: documentTitle(key, sub),
         description: pageDescription(key, sub),
-        inLanguage: 'en',
+        inLanguage: key === 'writings' ? writingLanguage(sub) : 'en',
         dateModified: site.updated,
         isPartOf: websiteRef,
         about: personRef,

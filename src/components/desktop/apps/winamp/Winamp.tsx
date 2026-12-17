@@ -5,7 +5,8 @@ import { useEffect, useRef } from 'react'
 
 import { bridge, playerReady, trackUrl, YouTubeMedia } from '@/components/desktop/apps/winamp/media'
 import { albums, findAlbum } from '@/content/albums'
-import { close, focus, minimize, type Win } from '@/lib/windows'
+import type { View } from '@/lib/settings'
+import { close, focus, minimize, useWindows, type Win } from '@/lib/windows'
 import { loadYouTube, type YouTubePlayer } from '@/lib/youtube'
 
 const playlist = albums.flatMap((album) =>
@@ -32,8 +33,11 @@ const layout = (compact: boolean) => ({
   playlist: { position: { top: 116, left: 0 }, size: { extraWidth: 0, extraHeight: compact ? 4 : 10 } },
 })
 
+type Panels = ReturnType<WebampType['store']['getState']>['windows']['genWindows']
+const saved: Partial<Record<View, Panels>> = {}
+
 // Frameless: Webamp draws onto the desktop, while the window store still tracks it for the taskbar
-export function Winamp({ win, compact }: { win: Win; compact: boolean }) {
+export function Winamp({ win, compact, view }: { win: Win; compact: boolean; view: View }) {
   const stage = useRef<HTMLDivElement>(null)
   const player = useRef<HTMLDivElement>(null)
   const webamp = useRef<WebampType | null>(null)
@@ -72,13 +76,22 @@ export function Winamp({ win, compact }: { win: Win; compact: boolean }) {
         })
       }
 
+      const panels = saved[view]
+      const windowLayout = layout(small.current)
+      if (panels) {
+        const [extraWidth, extraHeight] = panels.playlist.size
+        windowLayout.playlist.size = { extraWidth, extraHeight }
+      }
       instance = new Webamp({
         initialTracks: playlist,
-        windowLayout: layout(small.current),
+        windowLayout,
         zIndex: 1,
         __customMediaClass: YouTubeMedia,
       })
-      if (!small.current) {
+      if (panels) {
+        const positions = Object.fromEntries(Object.entries(panels).map(([id, panel]) => [id, panel.position]))
+        instance.store.dispatch({ type: 'UPDATE_WINDOW_POSITIONS', positions, absolute: true })
+      } else if (!small.current) {
         const x = stage.current.clientWidth - 430
         const y = Math.round(stage.current.clientHeight * 0.177)
         instance.store.dispatch({
@@ -99,6 +112,12 @@ export function Winamp({ win, compact }: { win: Win; compact: boolean }) {
 
     return () => {
       disposed = true
+      if (!useWindows.getState().windows.some((w) => w.key === 'winamp')) {
+        delete saved.screen
+        delete saved.desk
+      } else if (webamp.current) {
+        saved[view] = webamp.current.store.getState().windows.genWindows
+      }
       webamp.current = null
       bridge.webamp = null
       instance?.dispose()
@@ -107,7 +126,7 @@ export function Winamp({ win, compact }: { win: Win; compact: boolean }) {
       bridge.queued = null
       bridge.start = null
     }
-  }, [])
+  }, [view])
 
   useEffect(() => {
     if (!webamp.current || sub.current === win.sub) return

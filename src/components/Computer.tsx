@@ -19,7 +19,7 @@ export function Computer({ initial }: Props) {
   if (view === 'screen')
     return (
       <main className="h-dvh w-full">
-        <Desktop initial={initial} />
+        <Desktop view={view} initial={initial} />
       </main>
     )
 
@@ -31,7 +31,7 @@ export function Computer({ initial }: Props) {
             style={{ width: `${100 / zoom}%`, height: `${100 / zoom}%`, transform: `scale(${zoom})` }}
             className="origin-top-left"
           >
-            <Desktop initial={initial} />
+            <Desktop view={view} initial={initial} />
           </div>
         </Crt>
       </CrtScene>

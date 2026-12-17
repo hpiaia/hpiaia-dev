@@ -36,7 +36,9 @@ the installed dependencies and pnpm cache. No secrets, backing services, or resu
 - **3D desk.** The 3D button swaps the page for a react-three-fiber scene with a retro desk model, a wall of posters,
   lights and shadows. The same live desktop is projected onto the monitor. The buttons under the monitor tint it
   green, blue or amber like a phosphor screen, and the power button turns it off to show the reflective glass. The
-  scene is only loaded when you switch to it.
+  scene is only loaded when you switch to it. During camera movement, the scene adjusts its resolution to frame
+  times while the desktop stays sharp. For slower GPUs, choose Display → Settings → 3D graphics → Performance
+  before entering the desk. This uses smaller textures and skips shadows, multisampling and animated CRT noise.
 - **Details.** Key presses play Holy Panda switch samples. The games on the right ask for a CD that isn't in drive
   D:. Display Properties has 9 Windows 98 wallpapers, a Night scheme and 13 retro fonts.
 - **Resume PDF.** `/resume.pdf` is generated at build time from the same data as the resume window. `/resume`
@@ -85,7 +87,7 @@ public/                   models, posters, wallpapers, fonts, key sounds, game i
 | Faded print look of game packaging | `src/lib/print.ts`                                               |
 
 The 3D models are `public/models/desk.glb` and `public/models/desk-mobile.glb` (smaller textures, used on touch
-devices). Both were compressed with `gltf-transform optimize` (meshopt and WebP textures).
+devices and in Performance mode). Both were compressed with `gltf-transform optimize` (meshopt and WebP textures).
 
 ## Credits
 

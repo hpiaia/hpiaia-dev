@@ -1,5 +1,6 @@
 import { resume } from '@/content/resume'
 import { site } from '@/content/site'
+import { writings } from '@/content/writings'
 import { pathOf } from '@/lib/apps'
 import { spans } from '@/lib/markdown'
 import { companies, period } from '@/lib/utils'
@@ -25,6 +26,7 @@ export function GET() {
     '',
     `- [About](${siteUrl}/): bio and what I am doing now`,
     `- [Work history](${siteUrl}${pathOf('work')}): every role with dates and results`,
+    ...writings.map((post) => `- [${post.title}](${siteUrl}${pathOf('writings', post.slug)}) (${post.lang})`),
     `- [Skills](${siteUrl}${pathOf('skills')}): languages, frameworks, infrastructure, education`,
     `- [Resume (PDF)](${siteUrl}/resume.pdf)`,
     `- [Contact](${siteUrl}${pathOf('contact')})`,

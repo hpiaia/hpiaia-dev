@@ -70,6 +70,7 @@ function Appearance() {
 function Settings() {
   const view = useSetting('view')
   const sound = useSetting('sound')
+  const quality = useSetting('deskQuality')
   return (
     <>
       <GroupBox label="Where this computer lives">
@@ -78,6 +79,14 @@ function Settings() {
         </Radio>
         <Radio checked={view === 'desk'} onChange={() => switchView('desk')}>
           On a desk, in 3D
+        </Radio>
+      </GroupBox>
+      <GroupBox label="3D graphics">
+        <Radio checked={quality === 'auto'} onChange={() => setSetting('deskQuality', 'auto')}>
+          Automatic
+        </Radio>
+        <Radio checked={quality === 'performance'} onChange={() => setSetting('deskQuality', 'performance')}>
+          Performance (lighter textures, no shadows)
         </Radio>
       </GroupBox>
       <label className="mt-3 flex items-center gap-1.5">

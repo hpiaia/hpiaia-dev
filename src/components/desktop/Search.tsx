@@ -9,6 +9,7 @@ import { albums } from '@/content/albums'
 import { games } from '@/content/games'
 import { resume } from '@/content/resume'
 import { site } from '@/content/site'
+import { writings } from '@/content/writings'
 import { type AppKey, apps } from '@/lib/apps'
 import { launchGame } from '@/lib/dialogs'
 import { companies, year } from '@/lib/utils'
@@ -18,6 +19,12 @@ type Result = { label: string; detail: string; app?: AppKey; image?: string; run
 
 const results: Result[] = [
   ...apps.map((a) => ({ label: a.label, detail: a.title, app: a.key, run: () => open(a.key) })),
+  ...writings.map((post) => ({
+    label: post.title,
+    detail: post.lang,
+    app: 'writings' as const,
+    run: () => open('writings', post.slug),
+  })),
   ...resume.jobs.map((job) => ({
     label: companies(job),
     detail: `${job.title}, ${year(job.from)}`,

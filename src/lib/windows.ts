@@ -4,7 +4,8 @@ import { app, type AppKey } from '@/lib/apps'
 import { setSetting, type View } from '@/lib/settings'
 
 export type Rect = { x: number; y: number; w: number; h: number }
-export type Win = Rect & { key: AppKey; sub?: string; z: number; minimized: boolean; maximized: boolean }
+type Layout = Rect & { maximized: boolean }
+export type Win = Layout & { key: AppKey; sub?: string; z: number; minimized: boolean; otherLayout?: Layout }
 type State = { windows: Win[]; focused: AppKey | null; bounds: { w: number; h: number } }
 
 export const minSize = { w: 320, h: 220 }
@@ -38,15 +39,15 @@ function nextFocus(windows: Win[]) {
   return visible[0]?.key ?? null
 }
 
-function placement(key: AppKey): Rect {
+function placement(key: AppKey, index = state().windows.length): Rect {
   const { w: bw, h: bh } = state().bounds
   const [dw, dh] = app(key).size
   const w = Math.min(dw, bw - margin * 2)
   const h = Math.min(dh, bh - margin * 2)
-  const offset = (state().windows.length % 6) * cascade
+  const offset = (index % 6) * cascade
   const x = Math.round((bw - w) / 2) + offset - cascade
   const y = Math.max(margin, Math.round((bh - h) / 2) + offset - cascade)
-  return clamp({ x, y, w, h })
+  return fit(clamp({ x, y, w, h }))
 }
 
 // When the desktop shrinks (a smaller browser, or the 3D monitor), windows are pulled back fully on screen
@@ -57,11 +58,29 @@ function fit(rect: Rect): Rect {
   return { w, h, x: Math.min(Math.max(rect.x, 0), bw - w), y: Math.min(Math.max(rect.y, 0), bh - h) }
 }
 
-export function setBounds(w: number, h: number) {
-  if (w === state().bounds.w && h === state().bounds.h) return
-  const shrunk = w < state().bounds.w || h < state().bounds.h
+let measuredView: View | undefined
+
+export function setBounds(view: View, w: number, h: number) {
+  const { bounds, windows } = state()
+  const switching = measuredView !== undefined && measuredView !== view
+  measuredView = view
+  if (!switching && w === bounds.w && h === bounds.h) return
+  const shrunk = w < bounds.w || h < bounds.h
   commit({ bounds: { w, h } })
-  commit({ windows: state().windows.map((win) => ({ ...win, ...(shrunk ? fit(win) : clamp(win)) })) })
+  commit({
+    windows: windows.map((win, index) => {
+      if (!switching) return { ...win, ...(shrunk ? fit(win) : clamp(win)) }
+      // Only geometry belongs to a view. Focus and navigation follow the open window.
+      const { x, y, w, h, maximized, otherLayout } = win
+      const rect = otherLayout ? clamp(otherLayout) : placement(win.key, index)
+      return {
+        ...win,
+        ...rect,
+        maximized: otherLayout?.maximized ?? (view === 'desk' && win.key === 'about'),
+        otherLayout: { x, y, w, h, maximized },
+      }
+    }),
+  })
 }
 
 export function open(key: AppKey, sub?: string, at?: Partial<Rect>) {
@@ -75,23 +94,12 @@ export function open(key: AppKey, sub?: string, at?: Partial<Rect>) {
   commit({ windows: [...state().windows, win], focused: key })
 }
 
-export function closeAll() {
-  commit({ windows: [], focused: null })
+export function minimizeAll() {
+  commit({ windows: state().windows.map((win) => ({ ...win, minimized: true })), focused: null })
 }
-
-// The screen and the 3D desk each start with their own windows. The new desktop lays them out once it is
-// measured; a saved view arriving at load isn't a switch, so a direct link still opens its app
-let switched = false
 
 export function switchView(view: View) {
-  switched = true
   setSetting('view', view)
-}
-
-export function takeSwitch() {
-  const was = switched
-  switched = false
-  return was
 }
 
 export function close(key: AppKey) {

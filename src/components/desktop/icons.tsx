@@ -27,6 +27,23 @@ function Doc({ className }: Props) {
   )
 }
 
+function Notebook({ className }: Props) {
+  return (
+    <Icon className={className}>
+      <path d="M5.5 3.5h21v26h-21z" fill="#008080" stroke="#000" />
+      <path d="M7.5 2.5h17v25h-17z" fill="#ffffc0" stroke="#000" />
+      {[6, 11, 16, 21, 26].map((y) => (
+        <path key={y} d={`M3 ${y}.5h6`} stroke="#000" />
+      ))}
+      {[8, 12, 16, 20].map((y) => (
+        <path key={y} d={`M11 ${y}.5h10`} stroke="#808080" />
+      ))}
+      <path d="M14 26l1-6L27 8l4 4-12 12z" fill="#ff0" stroke="#000" />
+      <path d="M14 26l1-6 4 4z" fill="#000" />
+    </Icon>
+  )
+}
+
 function Briefcase({ className }: Props) {
   return (
     <Icon className={className}>
@@ -190,6 +207,7 @@ export function FileIcon({ className }: Props) {
 }
 
 export const appIcons: Record<AppKey, (props: Props) => React.JSX.Element> = {
+  writings: Notebook,
   about: Doc,
   work: Briefcase,
   cv: Pdf,

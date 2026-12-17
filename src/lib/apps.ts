@@ -1,5 +1,5 @@
 export type AppKey =
-  'about' | 'work' | 'cv' | 'terminal' | 'skills' | 'contact' | 'music' | 'winamp' | 'credits' | 'display'
+  'writings' | 'about' | 'work' | 'cv' | 'terminal' | 'skills' | 'contact' | 'music' | 'winamp' | 'credits' | 'display'
 
 export type App = {
   key: AppKey
@@ -16,6 +16,7 @@ export const apps: App[] = [
   { key: 'terminal', title: 'Command Prompt', label: 'Terminal', size: [740, 480], side: 'left' },
   { key: 'skills', title: 'Skills', label: 'Skills', size: [660, 440], side: 'left' },
   { key: 'contact', title: 'Say Hi', label: 'Say Hi', size: [460, 420], side: 'left' },
+  { key: 'writings', title: 'Writings', label: 'Writings', size: [1040, 860], side: 'right' },
   { key: 'music', title: 'Media Player', label: 'Music', size: [540, 480], side: 'right' },
   { key: 'winamp', title: 'Winamp', label: 'Winamp', size: [680, 476], side: 'right' },
   { key: 'credits', title: 'About hpiaia97', label: 'Help', size: [500, 520], side: 'right' },

@@ -90,8 +90,8 @@ export function Taskbar({ compact, onFind, onShutdown }: Props) {
       label: 'Programs',
       icon: <FolderIcon className="size-6" />,
       children: [
-        ...(['about', 'work', 'cv', 'terminal', 'skills', 'contact', 'music', 'winamp'] as AppKey[]).map((k) =>
-          program(k),
+        ...(['about', 'work', 'cv', 'terminal', 'skills', 'contact', 'writings', 'music', 'winamp'] as AppKey[]).map(
+          (k) => program(k),
         ),
         'separator',
         {

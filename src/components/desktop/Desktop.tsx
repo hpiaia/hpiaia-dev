@@ -12,17 +12,17 @@ import { Window } from '@/components/desktop/Window'
 import { games } from '@/content/games'
 import { site } from '@/content/site'
 import { app, type AppKey, apps, pathOf } from '@/lib/apps'
+import { syncDesktopHistory } from '@/lib/desktop-history'
 import { launchGame } from '@/lib/dialogs'
 import { useKeyboardSounds } from '@/lib/hooks'
 import { documentTitle } from '@/lib/seo'
-import { getSetting, useSetting } from '@/lib/settings'
-import { closeAll, open, setBounds, switchView, takeSwitch, toggleMaximize, useWindows, type Win } from '@/lib/windows'
+import { getSetting, type View } from '@/lib/settings'
+import { open, setBounds, switchView, toggleMaximize, useWindows, type Win } from '@/lib/windows'
 
-type Props = { initial: { key: AppKey; sub?: string } }
+type Props = { view: View; initial: { key: AppKey; sub?: string } }
 
 // Windows outlive a Desktop: switching between the screen and the 3D desk remounts it
 let started = false
-let shownView: string | undefined
 
 type Shortcut = { id: string; label: string; icon: React.ReactNode; href?: string; run: () => void }
 
@@ -47,7 +47,6 @@ const gameShortcuts: Shortcut[] = games.map((g) => ({
 // Each view starts with its own windows. The screen has About on top, the prompt below it and Winamp off to
 // the right; the monitor is small, so it shows just About, maximized
 function home() {
-  closeAll()
   if (getSetting('view') === 'desk') {
     open('about')
     toggleMaximize('about')
@@ -118,7 +117,7 @@ function DesktopIcon({
   )
 }
 
-export function Desktop({ initial }: Props) {
+export function Desktop({ initial, view }: Props) {
   const layer = useRef<HTMLDivElement>(null)
   // Find renders into the desktop layer, so it needs the element itself during render
   const [layerElement, setLayerElement] = useState<HTMLDivElement | null>(null)
@@ -127,7 +126,6 @@ export function Desktop({ initial }: Props) {
   const [selected, setSelected] = useState<string | null>(null)
   const [off, setOff] = useState(false)
   const compact = bounds.w > 0 && bounds.w < 640
-  const view = useSetting('view')
   const toDesk = view === 'screen'
   const viewShortcut: Shortcut = {
     id: 'view',
@@ -136,22 +134,20 @@ export function Desktop({ initial }: Props) {
     run: () => switchView(toDesk ? 'desk' : 'screen'),
   }
   useKeyboardSounds()
+  useEffect(syncDesktopHistory, [])
 
   useLayoutEffect(() => {
     const el = layer.current as HTMLDivElement
-    shownView = view
     const measure = () => {
       // drei detaches the monitor's desktop before unmounting it, and its 0x0 would squash the new view's windows
-      if (shownView !== view || el.clientWidth === 0) return
-      setBounds(el.clientWidth, el.clientHeight)
-      // Waits for a real size, since the screen layout is relative to it
-      if (started && takeSwitch()) home()
+      if (getSetting('view') !== view || !el.clientWidth || !el.clientHeight) return
+      setBounds(view, el.clientWidth, el.clientHeight)
+      if (!started) {
+        started = true
+        boot(initial)
+      }
     }
     measure()
-    if (!started) {
-      started = true
-      boot(initial)
-    }
     const observer = new ResizeObserver(measure)
     observer.observe(el)
     return () => observer.disconnect()
@@ -223,7 +219,7 @@ export function Desktop({ initial }: Props) {
       >
         {shown.map((win) =>
           win.key === 'winamp' ? (
-            <Winamp key={win.key} win={win} compact={compact} />
+            <Winamp view={view} key={win.key} win={win} compact={compact} />
           ) : (
             <Window
               key={win.key}
@@ -233,7 +229,7 @@ export function Desktop({ initial }: Props) {
               compact={compact}
               layer={layer}
               pending={booting}
-              primary={win.key === initial.key}
+              primary={booting || focused === win.key}
             >
               <AppView win={win} focused={booting || focused === win.key} />
             </Window>

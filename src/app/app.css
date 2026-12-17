@@ -298,28 +298,28 @@ body {
   opacity: 0.12;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.6 0 0 0 0 1 0 0 0 0 0.6 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 160px 160px;
+  inset: -64px;
   animation: grain 0.3s steps(3) infinite;
 }
 
 @keyframes grain {
   0% {
-    background-position: 0 0;
+    transform: translate(0, 0);
   }
   33% {
-    background-position: 53px 27px;
+    transform: translate(53px, 27px);
   }
   66% {
-    background-position: -41px 61px;
+    transform: translate(-41px, 61px);
   }
   100% {
-    background-position: 19px -38px;
+    transform: translate(19px, -38px);
   }
 }
 
 .crt-sweep {
   background: linear-gradient(to bottom, transparent 0%, rgb(var(--glow-rgb) / 0.06) 50%, transparent 100%);
-  background-size: 100% 18%;
-  background-repeat: no-repeat;
+  height: 18%;
   animation: sweep 7s linear infinite;
 }
 
@@ -356,12 +356,20 @@ body {
   background: radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.45));
 }
 
+[data-light] .crt--desk > .crt-screen {
+  filter: none;
+}
+
+[data-light] .crt--desk :is(.crt-grain, .crt-flicker, .crt-sweep) {
+  display: none;
+}
+
 @keyframes sweep {
   from {
-    background-position: 0 -20%;
+    transform: translateY(-100%);
   }
   to {
-    background-position: 0 120%;
+    transform: translateY(560%);
   }
 }
 

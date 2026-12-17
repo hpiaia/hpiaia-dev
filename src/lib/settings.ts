@@ -15,6 +15,7 @@ export type View = (typeof views)[number]
 type Settings = {
   appearance: Appearance
   wallpaper: Wallpaper
+  deskQuality: 'auto' | 'performance'
   view: View
   sound: 'on' | 'off'
   monitor: string
@@ -24,6 +25,7 @@ type Settings = {
 const defaults: Settings = {
   appearance: 'light',
   wallpaper: 'teal',
+  deskQuality: 'auto',
   view: 'screen',
   sound: 'on',
   monitor: defaultMonitorFilter,
@@ -33,6 +35,7 @@ const defaults: Settings = {
 const allowed: { [K in keyof Settings]: readonly Settings[K][] } = {
   appearance: appearances,
   wallpaper: wallpapers,
+  deskQuality: ['auto', 'performance'],
   view: views,
   sound: ['on', 'off'],
   monitor: monitorFilters.map((f) => f.key),
