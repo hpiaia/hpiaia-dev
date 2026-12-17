@@ -1,9 +1,17 @@
 'use client'
 
 import { BakeShadows, Center, ContactShadows, Environment, Html, useCursor, useGLTF } from '@react-three/drei'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react'
-import { type Group, type Mesh, MeshStandardMaterial, type PerspectiveCamera, Shape, type Material } from 'three'
+import {
+  type Group,
+  Matrix4,
+  type Mesh,
+  MeshStandardMaterial,
+  type PerspectiveCamera,
+  Shape,
+  type Material,
+} from 'three'
 
 import { CameraControls } from '@/components/3d/CameraControls'
 import { Wall } from '@/components/3d/Wall'
@@ -26,7 +34,7 @@ const scene = {
   screen: {
     position: [0.028, 0.9395, 0] as [number, number, number],
     rotation: [0, Math.PI / 2, 0] as [number, number, number],
-    scale: 0.076,
+    scale: 0.076 / 400, // Preserve drei Html’s original world units per CSS pixel.
     width: 1610,
     height: 1300,
   },
@@ -64,6 +72,56 @@ function Frame({ portrait }: { portrait: boolean }) {
     invalidate()
   }, [get, portrait])
   return null
+}
+
+// Project the desktop in one step so embedded browsers don't have to preserve nested CSS perspective.
+function Monitor({ children }: React.PropsWithChildren) {
+  const group = useRef<Group>(null)
+  const screen = useRef<HTMLDivElement>(null)
+  const invalidate = useThree((state) => state.invalidate)
+  const matrix = useRef(new Matrix4())
+  const { width, height, position, rotation, scale } = scene.screen
+  const pixels = useMemo(
+    () => new Matrix4().makeScale(1, -1, 1).setPosition(-width / 2, height / 2, 0),
+    [width, height],
+  )
+
+  useFrame(({ camera, size }) => {
+    if (!screen.current?.parentElement || !group.current) return
+    camera.updateMatrixWorld()
+    group.current.updateWorldMatrix(true, false)
+    const focalLength = (camera.projectionMatrix.elements[5] * size.height) / 2
+    const projection = matrix.current
+    projection
+      .makeScale(1, -1, 1)
+      .multiply(camera.matrixWorldInverse)
+      .multiply(group.current.matrixWorld)
+      .multiply(pixels)
+    // Anchor the top-left corner at CSS z=0, keeping relative depth for the tilted screen.
+    const depth = -projection.elements[14]
+    projection.multiplyScalar(focalLength / depth)
+    projection.elements[14] = 0
+    projection.elements[15] = 1
+    screen.current.parentElement.style.perspective = `${focalLength}px`
+    screen.current.style.visibility = 'visible'
+    screen.current.style.transform = `matrix3d(${projection.elements.join(',')})`
+  })
+
+  return (
+    <group position={position} rotation={rotation} scale={scale} ref={group}>
+      <Html
+        wrapperClass="perspective-origin-top-left"
+        calculatePosition={(_, __, size) => [size.width / 2, size.height / 2]}
+        className="invisible absolute top-0 left-0 origin-top-left"
+        ref={(node) => {
+          screen.current = node
+          if (node) invalidate()
+        }}
+      >
+        {children}
+      </Html>
+    </group>
+  )
 }
 
 function roundedRect(width: number, height: number, radius: number) {
@@ -261,13 +319,7 @@ export default function Scene({ children }: React.PropsWithChildren) {
       <DeskMaterials model={model.scene} light={light} />
       <Center>
         <primitive object={model.scene} scale={scene.scale} rotation={scene.rotation}>
-          <Html
-            transform
-            scale={scene.screen.scale}
-            distanceFactor={1}
-            position={scene.screen.position}
-            rotation={scene.screen.rotation}
-          >
+          <Monitor>
             <div
               className={`rounded-lg power-${power}`}
               data-light={light || undefined}
@@ -283,7 +335,7 @@ export default function Scene({ children }: React.PropsWithChildren) {
             >
               {children}
             </div>
-          </Html>
+          </Monitor>
         </primitive>
       </Center>
 
