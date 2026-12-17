@@ -145,7 +145,8 @@ function deskMaterial(name: string, material: Material) {
   if (name.startsWith('Cup_')) {
     return new MeshStandardMaterial({ map: material.map, color: material.color, side: material.side, roughness: 0.75 })
   }
-  return /^(TR[1-9]|pCube[123]|CD)_/.test(name) ? printedMaterial(material) : material
+  if (/^TR[1-9]_/.test(name)) return printedMaterial(material, 'box')
+  return /^(pCube[123]|CD)_/.test(name) ? printedMaterial(material, 'disc') : material
 }
 
 function DeskMaterials({ model, light }: { model: Group; light: boolean }) {
