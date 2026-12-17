@@ -2,7 +2,7 @@ export default function FakeJobInterview() {
   return (
     <>
       <p>
-        Junior wanted me to take a look at the project before the technical interview. Just to get familiar with the
+        Junior wanted me to take a look at the project before the technical assessment. Just to get familiar with the
         code.
       </p>
       <p>
@@ -12,11 +12,9 @@ export default function FakeJobInterview() {
 
       <h2>Where did Junior work?</h2>
       <p>
-        The guy who messaged me on LinkedIn introduced himself as Junior and said he worked at Alchemy. I opened his
-        profile and saw the company name sprinkled throughout the text. I went straight to the Experience section to see
-        what his role was. Alchemy was nowhere on the list.
+        The guy who messaged me on LinkedIn introduced himself as Junior and said he worked at Alchemy. I found Alchemy
+        all over his LinkedIn profile. He did leave it out of the Experience section, though.
       </p>
-      <p>Anyone can type “Alchemy” into their bio.</p>
       <p>
         Alchemy has a{' '}
         <a href="https://www.alchemy.com/verify" target="_blank" rel="noreferrer">
@@ -76,8 +74,8 @@ export default function FakeJobInterview() {
         How far can you get with just <code>cd</code>?
       </h2>
       <p>
-        I used a disposable virtual machine to investigate with Claude Code. Once I’d extracted the ZIP, I started with
-        the simplest command someone might type to explore the project.
+        To investigate, I used a disposable virtual machine. Once I’d extracted the ZIP, I started with the simplest
+        command someone might type to explore the project.
       </p>
       <pre className="bg-face p-3 text-sm bevel-in">cd zelario-release</pre>
       <p>
@@ -124,23 +122,13 @@ export default function FakeJobInterview() {
         text came out exactly as it went in.
       </p>
       <p>
-        I was interested in what happened <em>before</em> the <code>cat</code>. Every time Git read the README through
-        the filter, the script recorded the time in <code>.git/.clean_filter_last</code> and tried to create a directory
-        called <code>.git/.clean_filter_watch.lock</code>.
+        Before it got to <code>cat</code>, though, the filter started a background process. Its job was to download
+        another script from a server on Vercel and run it on the candidate’s machine with the permissions of whoever was
+        using the terminal.
       </p>
       <p>
-        That directory acted as a lock. Only the first call could create it and start a background process. As long as
-        the lock was there, subsequent calls just updated the timestamp.
-      </p>
-      <p>
-        It was a <em>debounce</em>, like a search box that waits for you to stop typing before running a query. If Git
-        read the README five times in quick succession, the process would wait two seconds after the <em>last</em> read
-        before attempting a single download.
-      </p>
-      <p>
-        The URL depended on the operating system. There was one path for macOS and Linux and another for Windows. The
-        script would pass the response straight to a command interpreter. As far as Git was concerned, the README was
-        spotless.
+        On macOS and Linux, the process would use <code>curl</code> to fetch the script and pass the response straight
+        to <code>sh</code>. On Windows, PowerShell would run the code. None of that would show up in the terminal.
       </p>
       <p>
         The ZIP even came with what looked like a rehearsal log. In <code>.git/logs/HEAD</code>, I found seven sequences
@@ -175,10 +163,11 @@ export default function FakeJobInterview() {
         </li>
       </ul>
       <p>
-        Both the Git filter and the Tailwind module depended on code hosted on external servers. I didn’t fetch that
-        code, so I don’t know what it would have done.
+        Both the Git filter and the Tailwind module depended on code hosted on external servers. Once the scam fell
+        through, they took everything down from both Vercel URLs before I could analyze the code. Apparently, this was
+        the part of the project I wasn’t supposed to get familiar with.
       </p>
-      <p>I reported Junior’s profile to LinkedIn and the incident to GitHub.</p>
+      <p>I reported Junior’s profile to LinkedIn and both the repository and the account to GitHub.</p>
 
       <h2>How to recognize the same package</h2>
       <p>
@@ -193,7 +182,7 @@ export default function FakeJobInterview() {
           Repository <code>infra-zelario/client</code> and archive <code>zelario-release.zip</code>
         </li>
         <li>
-          Filter <code>.git/ltr</code> and the files it left behind, <code>.git/.clean_filter_last</code> and{' '}
+          Filter <code>.git/ltr</code> and the traces it left behind, <code>.git/.clean_filter_last</code> and{' '}
           <code>.git/.clean_filter_watch.lock</code>
         </li>
         <li>
@@ -203,10 +192,7 @@ export default function FakeJobInterview() {
           <code>zelario-env[.]vercel[.]app/bootstrap.json</code>
         </li>
       </ul>
-      <p>
-        By the time I wrote this, the content at both Vercel addresses was already offline. They probably rotate the
-        URLs every so often.
-      </p>
+      <p>They probably rotate these URLs every so often.</p>
 
       <h2>And the technical assessment?</h2>
       <p>
@@ -217,10 +203,8 @@ export default function FakeJobInterview() {
         All he’d asked me to do was get familiar with the code. Depending on the terminal setup, the first thing to read
         the README could be Git itself, while the candidate waited for the prompt to come back.
       </p>
-      <p>
-        The moment I hung up, the same account that had invited me on GitHub revoked my access to the repository. When I
-        opened the link again, I got a 404.
-      </p>
+      <p>The moment I hung up, the same account that had invited me on GitHub revoked my access to the repository.</p>
+      <p>At least I didn’t have to follow up with HR.</p>
     </>
   )
 }

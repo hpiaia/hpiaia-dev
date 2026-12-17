@@ -12,11 +12,9 @@ export default function GolpeTesteTecnico() {
 
       <h2>Onde o Junior trabalhava?</h2>
       <p>
-        Quem me chamou no LinkedIn se apresentou como Junior e dizia trabalhar na Alchemy. Abri o perfil e encontrei o
-        nome da empresa em vários textos e descrições. Fui direto à seção de Experiência pra ver qual era o cargo dele.
-        A Alchemy não aparecia em lugar nenhum daquela lista.
+        Quem me chamou no LinkedIn se apresentou como Junior e dizia trabalhar na Alchemy. Abri o perfil dele e
+        encontrei o nome da Alchemy em vários textos e descrições. Só faltou incluir a Alchemy na seção de Experiência.
       </p>
-      <p>Qualquer um pode escrever “Alchemy” na descrição do perfil.</p>
       <p>
         A própria Alchemy mantém uma{' '}
         <a href="https://www.alchemy.com/verify" target="_blank" rel="noreferrer">
@@ -65,7 +63,7 @@ export default function GolpeTesteTecnico() {
       <p>
         De quebra, o ZIP resolvia dois problemas pro Junior. Primeiro, dava pra tentar escapar das verificações
         automáticas do GitHub. Segundo, eliminava o risco de eu cometer a indelicadeza de ler o código pelo navegador.
-        Pra dar aquela olhadinha no projeto, eu teria que baixar o arquivo e abrir tudo no meu computador.
+        Pra examinar o projeto, eu teria que baixar o ZIP e abrir os arquivos no meu computador.
       </p>
       <p>
         E o Junior ainda tinha mandado um brinde que eu não receberia num <code>git clone</code>. Dentro do ZIP veio a
@@ -76,8 +74,8 @@ export default function GolpeTesteTecnico() {
         Até onde dá pra chegar com um <code>cd</code>?
       </h2>
       <p>
-        Pra investigar isso com o Claude Code, usei uma máquina virtual descartável. Com o ZIP extraído, comecei pelo
-        comando mais simples que alguém daria pra conhecer o projeto.
+        Pra investigar isso usei uma máquina virtual descartável. Com o ZIP extraído, comecei pelo comando mais simples
+        que alguém daria pra conhecer o projeto.
       </p>
       <pre className="bg-face p-3 text-sm bevel-in">cd zelario-release</pre>
       <p>
@@ -120,26 +118,17 @@ export default function GolpeTesteTecnico() {
         grande por um pequeno ponteiro no repositório.
       </p>
       <p>
-        O que esse filtro fazia com o README? Absolutamente nada. A última linha do script era <code>cat</code>. O texto
-        saía igualzinho ao que tinha entrado.
+        A última linha do script, <code>cat</code>, devolvia ao Git o conteúdo do README sem alterar um único byte.
       </p>
       <p>
-        O que me interessava era o que acontecia <em>antes</em> do <code>cat</code>. A cada leitura do README, o filtro
-        registrava o horário em <code>.git/.clean_filter_last</code> e tentava criar um diretório chamado{' '}
-        <code>.git/.clean_filter_watch.lock</code>.
+        Antes do <code>cat</code>, porém, o filtro iniciava um processo em segundo plano. O objetivo era baixar outro
+        script de um servidor na Vercel e executá-lo na máquina do candidato, com as permissões de quem estava usando o
+        terminal.
       </p>
       <p>
-        Esse diretório servia de trava. Só a primeira chamada conseguia criá-lo e iniciar um processo em segundo plano.
-        Enquanto a trava estivesse ali, as chamadas seguintes só atualizavam o horário.
-      </p>
-      <p>
-        Era um <em>debounce</em>, igual ao de uma caixa de busca que espera você parar de digitar pra fazer a consulta.
-        Se o Git lesse o README cinco vezes seguidas, o processo esperaria dois segundos depois da <em>última</em>{' '}
-        leitura pra tentar um único download.
-      </p>
-      <p>
-        O endereço dependia do sistema operacional. Havia um caminho pra macOS e Linux e outro pra Windows. O script
-        entregaria a resposta direto a um interpretador de comandos. Pro Git, o README continuava impecável.
+        No macOS e no Linux, o processo usaria o <code>curl</code> pra buscar o script e passaria a resposta direto pro{' '}
+        <code>sh</code>. No Windows, quem executaria o código seria o PowerShell. Tudo isso sem mostrar nada no
+        terminal.
       </p>
       <p>
         O ZIP trouxe até o que parecia ser o histórico dos ensaios. No <code>.git/logs/HEAD</code>, encontrei sete
@@ -176,10 +165,11 @@ export default function GolpeTesteTecnico() {
         </li>
       </ul>
       <p>
-        Tanto o filtro do Git quanto o módulo do Tailwind dependiam de código hospedado em servidores externos. Não fui
-        buscar esse código, então não sei o que ele faria depois de executado.
+        Tanto o filtro do Git quanto o módulo do Tailwind dependiam de código hospedado em servidores externos. Depois
+        que o golpe fracassou, removeram tudo dos dois endereços da Vercel antes que eu pudesse analisar o código. Pelo
+        visto, essa era a parte do projeto com que eu não devia me familiarizar.
       </p>
-      <p>Denunciei o perfil do Junior no LinkedIn e o caso ao GitHub.</p>
+      <p>Denunciei o perfil do Junior no LinkedIn e o repositório e a conta no GitHub.</p>
 
       <h2>Como reconhecer o mesmo pacote</h2>
       <p>
@@ -207,10 +197,7 @@ export default function GolpeTesteTecnico() {
         </li>
       </ul>
 
-      <p>
-        Quando escrevi este post, o conteúdo desses dois endereços da Vercel já estava fora do ar. Provavelmente eles
-        trocam os endereços de tempos em tempos.
-      </p>
+      <p>Provavelmente eles trocam esses endereços de tempos em tempos.</p>
 
       <h2>E o teste técnico?</h2>
       <p>
@@ -223,8 +210,8 @@ export default function GolpeTesteTecnico() {
       </p>
       <p>
         Assim que desliguei a chamada, a mesma conta que tinha me convidado no GitHub removeu meu acesso ao repositório.
-        Quando abri o link de novo, deu 404.
       </p>
+      <p>Pelo menos não precisei cobrar um retorno do RH.</p>
     </>
   )
 }
