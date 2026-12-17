@@ -141,6 +141,13 @@ function deskMaterial(name: string, material: Material) {
     return new MeshStandardMaterial({ color: '#666666', metalness: 1, roughness: 0.04, envMapIntensity: 3 })
   }
   if (!(material instanceof MeshStandardMaterial)) return material
+  // The model exports the case as transparent, letting the rear panel show through the side.
+  if (name === 'Desktop_PC_DesktopPC_0') {
+    const cabinet = material.clone()
+    cabinet.transparent = false
+    cabinet.depthWrite = true
+    return cabinet
+  }
   // The tiny cup was the only transmissive mesh, forcing a second render of the room.
   if (name.startsWith('Cup_')) {
     return new MeshStandardMaterial({ map: material.map, color: material.color, side: material.side, roughness: 0.75 })
