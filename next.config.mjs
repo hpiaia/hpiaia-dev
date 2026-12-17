@@ -12,7 +12,7 @@ const assets = [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-whi
 const nextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ['@react-pdf/renderer'],
-  experimental: { agentUpgrade: 'latest' },
+  experimental: { agentUpgrade: 'security' },
   // A redirect, not a rewrite, so the pdf has one URL
   redirects: async () => [{ source: '/resume', destination: '/resume.pdf', permanent: true }],
   headers: async () => [
