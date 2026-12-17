@@ -87,7 +87,6 @@ export const site = {
   source: 'https://github.com/hpiaia/hpiaia-dev',
   stack: ['Next.js', 'React', 'three.js', 'xterm.js', 'Tailwind', 'zustand', 'Radix', 'cmdk'],
   now: [
-    'working: senior full stack engineer at constellation network',
     'into: ai agents, infra, music production',
     'based: santa catarina, brazil · utc-3',
   ],

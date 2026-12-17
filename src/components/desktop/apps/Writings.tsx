@@ -1,18 +1,9 @@
-import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
 
 import { Scroll, StatusBar, Sunken } from '@/components/desktop/apps/shared'
 import { findWriting, languages, writingIndex, writingLanguage, writingSlug, writings } from '@/content/writings'
 import { pathOf } from '@/lib/apps'
 import { navigate } from '@/lib/windows'
-
-const GolpeTesteTecnico = dynamic(() => import('@/content/golpe-teste-tecnico'))
-const FakeJobInterview = dynamic(() => import('@/content/fake-job-interview'))
-
-const articles = {
-  'golpe-teste-tecnico': <GolpeTesteTecnico />,
-  'fake-job-interview': <FakeJobInterview />,
-}
 
 function link(slug?: string) {
   return {
@@ -102,7 +93,7 @@ export function Writings({ sub }: { sub?: string }) {
                   {date.format(new Date(post.date))}
                 </time>
                 <h1 className="text-2xl leading-tight font-bold text-balance">{post.title}</h1>
-                {articles[post.slug]}
+                <post.Content />
               </article>
             ) : (
               <>
