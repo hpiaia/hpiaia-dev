@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { Computer } from '@/components/Computer'
 import { albums } from '@/content/albums'
 import { resume } from '@/content/resume'
-import { writingIndex, writingLanguage, writingSlug, writings } from '@/content/writings'
+import { findWriting, writingIndex, writingLanguage, writingSlug, writings } from '@/content/writings'
 import { apps, parsePath, pathOf } from '@/lib/apps'
 import { canonical, jsonLd, pageDescription, pageTitle, share, unindexed } from '@/lib/seo'
 
@@ -28,6 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = pageTitle(key, sub)
   const description = pageDescription(key, sub)
   const url = canonical(key, sub)
+  const post = key === 'writings' ? findWriting(sub) : undefined
+  const images = post ? [{ url: post.image, width: 1200, height: 630, alt: post.title }] : share.openGraph.images
   const languages =
     key === 'writings'
       ? {
@@ -44,16 +46,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph:
       key === 'writings'
         ? {
-            type: sub && sub !== writingIndex['pt-BR'] ? 'article' : 'website',
+            type: post ? 'article' : 'website',
             title,
             description,
             url,
             siteName: share.openGraph.siteName,
-            images: share.openGraph.images,
+            images,
             locale: writingLanguage(sub) === 'en' ? 'en_US' : 'pt_BR',
           }
         : { ...share.openGraph, title, description, url },
-    twitter: { ...share.twitter, title, description },
+    twitter: { ...share.twitter, title, description, images },
     ...(unindexed.includes(key) && { robots: { index: false, follow: true } }),
   }
 }
