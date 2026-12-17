@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph:
       key === 'writings'
         ? {
-            type: post ? 'article' : 'website',
+            ...(post ? { type: 'article', publishedTime: post.date } : { type: 'website' }),
             title,
             description,
             url,

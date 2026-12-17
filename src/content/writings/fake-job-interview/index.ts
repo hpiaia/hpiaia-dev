@@ -6,13 +6,15 @@ export const fakeJobInterview = {
   en: {
     slug: 'fake-job-interview',
     title: 'I followed a fake job interview all the way to the malware hidden in Git',
-    description: 'How a Git filter could execute code without me ever running the project.',
+    description:
+      'I found a Git filter in the ZIP. Depending on my shell prompt, entering the project directory could trigger it.',
     Content: dynamic(() => import('@/content/writings/fake-job-interview/en')),
   },
   'pt-BR': {
     slug: 'golpe-teste-tecnico',
     title: 'Segui uma falsa entrevista de emprego até o malware escondido no Git',
-    description: 'Como um filtro do Git podia executar código sem que eu rodasse o projeto.',
+    description:
+      'Encontrei um filtro do Git no ZIP. Dependendo da configuração do terminal, entrar na pasta já podia acionar o filtro.',
     Content: dynamic(() => import('@/content/writings/fake-job-interview/pt-BR')),
   },
 } as const
